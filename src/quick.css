@@ -1,0 +1,32 @@
+/* Quick view: one plain page, no JavaScript, prints on two sheets. */
+@import '@fontsource/saira-stencil-one/latin.css';
+@import '@fontsource-variable/saira/wdth.css';
+
+:root { --ink: #24140c; --soft: #6a4c39; --line: #d9c9ae; --paper: #f5eddd; --accent: #a8430f; --width: 94%; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 440 1.03rem/1.5 'Saira Variable', system-ui, sans-serif;
+  /* a variable on purpose: the minifier would fold a plain 94% into `font`, which browsers then reject */
+  font-stretch: var(--width); }
+header, main { max-width: 62rem; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px); }
+header { padding-top: clamp(32px, 7vh, 72px); }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h1 { font: 400 clamp(3rem, 10vw, 5.6rem)/.9 'Saira Stencil One', Impact, sans-serif; color: var(--accent); }
+h2 { font: 400 1.7rem/1 'Saira Stencil One', Impact, sans-serif; margin: 3.2rem 0 1.2rem; }
+h3 { font-size: 1.28rem; line-height: 1.2; font-weight: 680; }
+.intro { font-size: 1.24rem; line-height: 1.4; max-width: 44rem; margin-top: 1.4rem; }
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.links { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1.6rem; margin-top: 1.3rem; font-weight: 600; }
+article { display: grid; grid-template-columns: 15rem 1fr; gap: .6rem 2.4rem; padding: 1.3rem 0 1.5rem; border-top: 1px solid var(--line); break-inside: avoid; }
+article > .more { display: grid; gap: .5rem; } .what { color: var(--soft); margin-top: .25rem; }
+article ul { padding-left: 1.1em; } li::marker { color: var(--accent); }
+.with { color: var(--soft); font-size: .95em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; padding-bottom: 4rem; }
+dl { display: grid; gap: .8rem; } dl > div { display: grid; grid-template-columns: max-content 1fr; gap: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+dt { font-weight: 680; min-width: 2.6rem; } .two > div:last-child dt { min-width: 6.4rem; }
+@media (max-width: 760px) {
+  article, .two { grid-template-columns: 1fr; }
+  .links a { display: inline-block; padding: .3rem 0; }
+}
+@media print { body { background: #fff; font-size: 10.5pt; } header, main { max-width: none; padding: 0; } h2 { margin: 1.4rem 0 .6rem; } article { padding: .7rem 0; } }
