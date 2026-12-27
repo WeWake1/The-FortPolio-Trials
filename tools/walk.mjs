@@ -1,30 +1,25 @@
-// Screenshots of the real page at chosen places on the scroll track. One page is reused for all of them.
-//   node tools/walk.mjs <outdir> [WxH] <name>=<section>[@h|+t][?query][::script] ...
-// @h stands inside a section (0..1), +t is in the air on the way to the next one, ::script runs before the picture.
+// Goes through the real site the way a visitor would, takes pictures, and checks that each step leads to the next.
+//   node tools/walk.mjs <outdir> [WxH] [touch] [calm] [part=film|jam]      BASE=http://... to test another address
 import puppeteer from 'puppeteer-core';
-import { mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 
-const [out, ...rest] = process.argv.slice(2), size = /^\d+x\d+$/.test(rest[0]) ? rest.shift() : '1280x800';
-const [width, height] = size.split('x').map(Number), base = process.env.BASE ?? 'http://localhost:5190/', phone = width < 700;
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
-await mkdir(out, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio'] });
-const page = await browser.newPage(), log = new Set(), t0 = Date.now();
-page.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/X3595|favicon|404/.test(m.text()) && log.add(m.text().slice(0, 300)));
-page.on('pageerror', (e) => log.add('PAGEERROR ' + String(e.stack ?? e).slice(0, 500)));
-await page.setViewport({ width, height, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone });
-if (process.env.CALM) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-let at = null;
-for (const a of rest) {
-  const [where, act] = a.split('::'), m = /^([^=]+)=([\w-]+)(?:@([\d.]+)|\+([\d.]+))?(\?.*)?$/.exec(where), [, name, id] = m, h = Number(m[3] ?? .5), t = m[4] && Number(m[4]), q = m[5] ?? '';
-  try {
-    if (q !== at) { await page.goto(base + q, { waitUntil: 'domcontentloaded', timeout: 8000 }); await page.waitForFunction(() => window.site && document.documentElement.classList.contains('ready'), { timeout: 8000 }); at = q; await new Promise((r) => setTimeout(r, 900)); }
-    await page.evaluate(({ id, h, t }) => { const s = site.track.stops, i = site.track.find(id); window.scrollTo(0, t ? s[i].to + (s[i + 1].from - s[i].to) * t : s[i].from + (s[i].to - s[i].from) * h); site.snap(); }, { id, h, t });
-    if (act) await page.evaluate(act);
-    await new Promise((r) => setTimeout(r, Number(process.env.WAIT ?? 450)));
-    await page.screenshot({ path: `${out}/${name}.png` });
-  } catch (e) { console.log(name, 'FAILED', String(e).slice(0, 200)); if (at === null) break; }
-}
-console.log(size, rest.length, 'shots', ((Date.now() - t0) / 1000).toFixed(1) + 's', ...log);
-await browser.close();
+const [out = 'walk', ...o] = process.argv.slice(2), size = o.find((a) => /^\d+x\d+$/.test(a)) ?? '1280x720', [width, height] = size.split('x').map(Number), touch = o.includes('touch'), calm = o.includes('calm'), base = process.env.BASE ?? 'http://localhost:5190/', only = o.find((a) => a.startsWith('part='))?.slice(5);
+const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync); mkdirSync(out, { recursive: true });
+const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ['--use-angle=default', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=user-gesture-required', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
+const page = await browser.newPage(), log = new Set(); page.on('console', (m) => ['error', 'warn'].includes(m.type()) && log.add(m.text().slice(0, 300))); page.on('pageerror', (e) => log.add('PAGEERROR ' + String(e.stack ?? e).slice(0, 500))); page.on('requestfailed', (r) => log.add('FAILED ' + r.url())); page.on('framenavigated', (f) => f === page.mainFrame() && f.url() !== 'about:blank' && !f.url().startsWith(base) && log.add('LEFT THE SITE for ' + f.url())); page.on('response', (r) => r.status() >= 400 && log.add(r.status() + ' ' + r.url()));
+await page.setViewport({ width, height, deviceScaleFactor: touch ? 2 : 1, isMobile: touch, hasTouch: touch }); if (calm) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+let bad = 0, n = 0; const wait = (ms) => new Promise((r) => setTimeout(r, ms)), S = () => page.evaluate(() => ({ mode: site.mode, t: +site.t.toFixed(2), heat: +site.heat.toFixed(2), share: site.share, loud: +site.sound.loud.toFixed(3), running: site.sound.running })), ok = (what, yes, more = '') => { console.log(yes ? 'ok  ' : 'BAD ', what, more); if (!yes) bad++; }, snap = (name) => page.screenshot({ path: `${out}/${String(n++).padStart(2, '0')}-${name}.jpg`, type: 'jpeg', quality: 88 });
+const until = async (f, ms = 15000) => { try { await page.waitForFunction(f, { timeout: ms, polling: 50 }); return true; } catch { return false; } }, tap = (sel) => touch ? page.tap(sel) : page.click(sel);
+const t0 = Date.now(); await page.goto(base, { waitUntil: 'domcontentloaded' }); ok('it loads', await until(() => document.documentElement.classList.contains('live'), 30000), `${Date.now() - t0} ms, ${await page.evaluate(() => window.site?.quality)}`); await wait(500); await snap('open');
+await page.evaluate(() => { window.gaps = []; let l = performance.now(); (function f() { const n = performance.now(); gaps.push(n - l); l = n; requestAnimationFrame(f); })(); });
+const fps = async (what) => { const g = await page.evaluate(() => { const g = gaps.splice(0); g.sort((a, b) => a - b); return { mid: g[g.length >> 1], p99: g[Math.floor(g.length * .99)], n: g.length }; }); console.log('     ', what, `${(1000 / g.mid).toFixed(0)} frames a second, slowest 1% ${g.p99?.toFixed(0)} ms`); };
+if (only !== 'jam') {
+  await tap('#pluck'); await wait(300); ok('the pluck starts the film', (await S()).mode === 'film'); ok('sound runs after a click', await until(() => site.sound.running, 3000)); await wait(200); ok('something is heard', (await S()).loud > .01, `loud ${(await S()).loud}`); await wait(calm ? 300 : 2700); ok('it stops at the bent string', Math.abs((await S()).t - 1) < .02, `t ${(await S()).t}`); await snap('string'); await fps('pluck');
+  const stops = [2.3, 3.2, 3.9, 4.9, 6.2, 7.5, 8.5, 9.6, 10.7, 11.7, 12.5]; for (const t of stops) { await page.evaluate((t) => { const to = (t - 1) * (document.getElementById('track').offsetHeight - innerHeight) / 11.5, from = scrollY, s = performance.now(); return new Promise((r) => (function f() { const k = Math.min(1, (performance.now() - s) / 700); scrollTo(0, from + (to - from) * k); k < 1 ? requestAnimationFrame(f) : r(); })()); }, t); await wait(700); await snap(`t${t}`); const s = await S(); if (Math.abs(s.t - t) > .03) ok(`scroll reaches ${t}`, false, `t ${s.t}`); }
+  await fps('film'); ok('the end is reached', await page.evaluate(() => document.documentElement.classList.contains('done'))); console.log('     ', await page.evaluate(() => [...document.querySelectorAll('#verdict .big')].map((e) => e.textContent).join(' '))); if (only === 'film') { for (const l of log) console.log('log  ', l); console.log(bad ? `${bad} BAD` : 'all good'); await browser.close(); process.exit(bad ? 1 : 0); } await tap('#ring');
+} else { await tap('#pluck'); await wait(200); await page.evaluate(() => { document.getElementById('encore').click(); }); }
+if (!calm && only !== 'jam') { await wait(900); await snap('release'); } ok('it lands', await until(() => site.mode === 'land', 4000)); await wait(350); await snap('land'); ok('the band starts', await until(() => site.mode === 'jam', 6000)); await wait(2500); await snap('ghost'); ok('the ghost plays quietly', (await S()).heat > .2 && (await S()).heat < 2.2, `heat ${(await S()).heat}`);
+const keys = 'asdfjklqweruiopzxcvbnm'; let k = 0, shot = 3; const b0 = Date.now(); while (Date.now() - b0 < 45000) { if (touch) await page.touchscreen.tap(60 + Math.random() * (width - 120), height * (.15 + Math.random() * .5)); else { const c = keys[Math.floor(Math.random() * keys.length)]; await page.keyboard.down(c); await wait(45); await page.keyboard.up(c); } await wait(touch ? 90 : 55); const s = await S(); if (s.mode !== 'jam') break; if (only !== 'film' && s.heat > shot) { await snap(`heat${shot}`); shot += 2.6; } k++; }
+ok('it goes to eleven', (await S()).mode === 'blast', `after ${k} notes, ${((Date.now() - b0) / 1000).toFixed(0)} s`); await fps('concert'); await wait(900); await snap('blast'); ok('it comes back together', await until(() => site.mode === 'after', 6000)); await wait(500); await snap('final'); await wait(4200); await snap('bye'); await fps('end');
+ok('nothing sticks out sideways', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await tap('#rewind'); await wait(500); ok('back to the first string', (await S()).mode === 'open' && (await page.evaluate(() => scrollY)) === 0); await snap('again');
+for (const l of log) console.log('log  ', l); console.log(bad ? `${bad} BAD` : 'all good', JSON.stringify(await S())); await browser.close(); process.exit(bad ? 1 : 0);

@@ -1,38 +1,22 @@
-// Look at one shape from one angle:  dev.html?shape=pallet&eye=6,5,12&at=0,.6,0&fov=30&tone=.8
-// A transition:                       dev.html?from=guitar&shape=pallet&t=.4
-import '@fontsource/saira-stencil-one';
+// The film on a bench: dev.html, then show(t) draws one moment of it.
 import * as THREE from 'three';
-import { rest, travel } from './stage/choreo';
-import type { ShapeId } from './stage/guitar';
-import type { FinishId } from './stage/materials';
-import { stencil } from './stage/room';
-import { Stage, type Quality } from './stage/stage';
+import { Film } from './film';
+import { Show } from './show';
+import { World } from './world/world';
 
-const q = new URLSearchParams(location.search), num = (k: string, d: number) => Number(q.get(k) ?? d);
-const vec = (k: string, d: string) => new THREE.Vector3(...(q.get(k) ?? d).split(',').map(Number) as [number, number, number]);
-const stage = new Stage(document.querySelector('canvas')!, (q.get('finish') ?? 'MLB') as FinishId, (q.get('quality') ?? 'high') as Quality);
-await stage.load('/model/');
-const id = (q.get('shape') ?? 'guitar') as ShapeId, from = q.get('from') as ShapeId | null;
-const at = q.has('at') ? vec('at', '0,0,0') : new THREE.Vector3(...stage.guitar.poses[id].anchors.focus);
-stage.camera.position.copy(vec('eye', '0,4,16')); stage.camera.fov = num('fov', 30); stage.camera.lookAt(at);
-stage.room.mesh.position.z = -num('wall', 9);
-stage.studio.key.position.copy(vec('key', '-7,12,10')); stage.studio.rim.position.copy(vec('rim', '9,7,-5')); stage.studio.aim(at.x, at.y, at.z);
-if (q.has('dark')) stage.dark.set('#' + q.get('dark')); if (q.has('bright')) stage.bright.set('#' + q.get('bright'));
-stage.tone(num('tone', .8)); stage.aoStrength = num('ao', 1); stage.studio.rim.intensity *= num('rimk', 1); stage.studio.key.intensity *= num('keyk', 1); stage.studio.key.shadow.intensity = num('shadow', 1); if (q.has('cone')) stage.studio.key.angle = num('cone', .4);
-const words = q.get('words');
-if (words) {
-  await document.fonts.load('80px "Saira Stencil One"');
-  const s = stencil(words.split('/'), num('gap', 0)), w = num('ww', 10), [x, y] = (q.get('wxy') ?? '0,6').split(',').map(Number);
-  stage.room.u.uA.value = stage.room.u.uB.value = s.tex; stage.room.u.uRectA.value.set(x - w / 2, y - w / s.aspect / 2, w, w / s.aspect);
-}
-stage.resize(innerWidth, innerHeight, num('dpr', 1)); stage.camera.aspect = innerWidth / innerHeight; stage.camera.updateProjectionMatrix();
-stage.strings.eye.copy(stage.camera.position); stage.strings.pixel = 2 * Math.tan(stage.camera.fov * Math.PI / 360) / innerHeight;
-const draw = (time: number) => {
-  if (from) travel(stage.guitar, stage.strings, from, id, num('t', .5), time); else rest(stage.guitar, stage.strings, id);
-  stage.guitar.setWhole(!from && id === 'guitar' && q.get('sawn') !== '1');
-  stage.guitar.flush(); stage.strings.update(.016, time); stage.render(.016);
-};
-for (let i = 0; i < 4; i++) { draw(1); await new Promise(requestAnimationFrame); }
-const t0 = performance.now(); for (let i = 0; i < 5; i++) draw(1); stage.renderer.getContext().finish();
-Object.assign(window, { stage, ms: (performance.now() - t0) / 5, info: { calls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles } });
-document.title = 'ready';
+const q = new URLSearchParams(location.search), w = new World(document.querySelector('canvas')!, (q.get('quality') ?? 'high') as 'high'); await w.load('/model/');
+const wave = new Float32Array(512).map((_, i) => { const t = i / 512 * Math.PI * 2; return Math.tanh(2.2 * (Math.sin(t) + .5 * Math.sin(2 * t + 1) + .35 * Math.sin(3 * t + 2) + .2 * Math.sin(5 * t))) * .8; });
+const film = new Film(w, wave), gig = new Show(film);
+const fit = () => { const tall = innerWidth / innerHeight < 1; w.hold(new THREE.Vector3(0, 11, 0), tall ? 1.22 : .3); w.stage.layoutSign(tall); w.resize(innerWidth, innerHeight); film.frame(innerWidth / innerHeight); }; fit();
+const show = (t: number, time = 3) => { film.set(t, time, 1); w.pipe.cut(); w.draw(film.lens, time, 0, film.scene); w.draw(film.lens, time, 0, film.scene); const gl = w.pipe.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
+/** the same moment from somewhere else */
+const look = (t: number, eye: number[], at: number[], fov: number, blur: number) => { film.set(t, 3, 1); const s = film.now; s.eye.set(eye[0], eye[1], eye[2]); s.at.set(at[0], at[1], at[2]); s.up.set(0, 1, 0); s.fov = fov; s.blur = blur; s.focus = s.eye.distanceTo(s.at); film.shoot(s, .02, 0); w.pipe.cut(); w.draw(film.lens, 3, 0, film.scene); w.draw(film.lens, 3, 0, film.scene); };
+/** the same, measured in the guitar's own space, with the string pulled further */
+const lookg = (t: number, eye: number[], at: number[], up: number[], fov: number, blur: number, pull = .1, f?: () => void) => { film.set(t, 3, 1); w.strings.u.uPull.value = pull; const s = film.now, m = w.held.matrix; s.eye.set(eye[0], eye[1], eye[2]).applyMatrix4(m); s.at.set(at[0], at[1], at[2]).applyMatrix4(m); s.up.set(up[0], up[1], up[2]).transformDirection(m); s.fov = fov; s.blur = blur; s.focus = s.eye.distanceTo(s.at); f?.(); film.shoot(s, .01, 0); w.pipe.cut(); w.draw(film.lens, 3, 0, film.scene); w.draw(film.lens, 3, 0, film.scene); };
+show(Number(q.get('t') ?? 0)); const draw = () => { w.pipe.cut(); w.draw(film.lens, 3, 0, film.scene); w.draw(film.lens, 3, 0, film.scene); };
+/** one moment of the concert from one of its cameras */
+const jam = (view: number, heat: number, beat: number, lean = 0) => { gig.reset(); gig.play({ midi: 76, string: 4, fret: 12 }, 1); w.strings.u.uAmp.value[4] = .05; gig.concert({ beat, bar: Math.floor(beat / 4), heat, loud: .6 }, 3, .1, lean, view); draw(); };
+const blast = (t: number) => { gig.reset(); gig.blast({ beat: 0, bar: 0, heat: 11, loud: .5 }, t, 3.4, 3, .01); draw(); };
+const land = (t: number) => { gig.reset(); gig.land({ beat: 0, bar: 0, heat: 0, loud: .8 }, t, 3, .01); draw(); };
+const after = (t: number) => { gig.reset(); gig.after(t, 3, .01); draw(); };
+Object.assign(window, { jam, blast, land, after, show, look, lookg, film, w, fit, THREE }); document.title = 'ready';

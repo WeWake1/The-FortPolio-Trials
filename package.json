@@ -1,7 +1,7 @@
 {
-  "name": "vivek-guitar-portfolio",
+  "name": "vivek-one-note",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,9 +9,11 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "model": "node tools/model.mjs",
-    "poses": "python blender/poses.py",
-    "stills": "node tools/stills.mjs",
-    "check": "node tools/check.mjs controls && node tools/check.mjs journey && node tools/check.mjs touch && node tools/check.mjs calm && node tools/check.mjs plain && node tools/check.mjs layout 1280x800 1920x1080 390x844 844x390"
+    "prototype-1": "npm --prefix prototype-1 run dev -- --port 5181"
+  },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^6.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
@@ -23,12 +25,5 @@
     "puppeteer-core": "^26.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
-  },
-  "dependencies": {
-    "@fontsource-variable/saira": "^6.0.0",
-    "@fontsource/saira-stencil-one": "^6.0.0",
-    "n8ao": "^2.1.2",
-    "postprocessing": "^6.39.6",
-    "three": "^0.187.0"
   }
 }

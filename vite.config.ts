@@ -9,15 +9,7 @@ export default defineConfig({
   base: './',
   // notes to self in the HTML stay out of the published page
   plugins: [{ name: 'publish', apply: 'build', transformIndexHtml: { order: 'post', handler: (html) => html.replace(/\s*<!--[\s\S]*?-->/g, '').replace('content="./og.jpg"', `content="${site.replace(/\/$/, '')}/og.jpg"`) } }],
-  build: {
-    target: 'es2022',
-    rollupOptions: {
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        quick: resolve(import.meta.dirname, 'quick/index.html'),
-      },
-    },
-  },
-  server: { port: 5190, strictPort: true },
+  build: { target: 'es2022', rollupOptions: { input: { main: resolve(import.meta.dirname, 'index.html') } } },
+  server: { port: 5190, strictPort: true, watch: { ignored: ['**/prototype-1/**', '**/blender/**'] } },
   preview: { port: 5191, strictPort: true },
 });
