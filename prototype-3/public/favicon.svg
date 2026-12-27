@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="lamp" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#ffb199"/><stop offset=".28" stop-color="#ff4a33"/><stop offset=".7" stop-color="#e0231c"/><stop offset="1" stop-color="#9c0f0c"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#17110f"/>
+  <path d="M32 57C25 57 9.500 35 9.500 20.500 9.500 10.500 19.500 7 32 7s22.500 3.500 22.500 13.500C54.500 35 39 57 32 57Z" fill="url(#lamp)"/>
+</svg>

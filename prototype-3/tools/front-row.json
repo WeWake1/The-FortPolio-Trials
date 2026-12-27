@@ -1,0 +1,13 @@
+{
+  "clear": [[95, 117.5, -4.6, 5.2]],
+  "row": [
+    { "name": "truck", "type": "truck", "x": 105.2, "z": -2.55, "yaw": 0 },
+    { "name": "auto", "type": "auto", "x": 101.4, "z": 1.75, "yaw": 0 },
+    { "name": "scooter", "type": "scooter", "x": 103.4, "z": -0.78, "yaw": 0 },
+    { "name": "bullet", "type": "bike", "x": 100.6, "z": 3.75, "yaw": 0 },
+    { "name": "bus", "type": "bus", "x": 108.4, "z": 6.9, "yaw": 0 },
+    { "name": "taxi", "type": "sedan", "x": 107.4, "z": 2.9, "yaw": 0 },
+    { "name": "pothole", "type": "hatch", "x": 111.7, "z": -3.3, "yaw": 0 },
+    { "name": "cow", "type": "cow", "x": 111.4, "z": 2.3, "yaw": -90, "size": [2.9, 0.9] }
+  ]
+}
