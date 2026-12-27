@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vivek Patel</title>
+  <meta name="description" content="Stuck at a red light in Bengaluru, for two minutes. Do what everyone does: honk.">
+  <meta name="theme-color" content="#0b0710">
+  <meta property="og:title" content="Vivek Patel">
+  <meta property="og:description" content="Stuck at a red light. Do what everyone does.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wewake1.github.io/The-FortPolio-Trials/prototype-3/og.jpg">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function (root) {
+      try { if (!document.createElement('canvas').getContext('webgl2')) return } catch (e) { return }
+      root.className = 'loading';
+      addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') root.className = 'plain' }, true);
+    })(document.documentElement);
+  </script>
+  <script type="module" crossorigin src="./assets/main-3_4vYSbK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-qAyUkCAE.css">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <div id="air" aria-hidden="true"></div>
+
+  <header>
+    <h1 class="sign">Vivek Patel</h1>
+    <nav aria-label="Shortcuts">
+      <button id="jump" type="button">Jump the signal</button>
+      <button id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="rim" cx="32" cy="32" r="30"/><g class="toot"><path d="M12 27h8l25-10v28L20 36h-8z"/><path d="M24 38v7a4 4 0 0 0 4 4h3v-8.6z"/><path class="wave" d="M50 24c3.5 4 3.5 11 0 15"/></g><path class="no" d="M12 52 52 12"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <canvas id="count" width="44" height="24" aria-hidden="true"></canvas>
+
+  <main>
+    <img class="still" src="./og.jpg" width="1200" height="630" loading="lazy" alt="A toy-sized traffic jam at dusk. A painted truck, an auto-rickshaw with a red guitar on its back, a cow and a policeman under an umbrella wait at a red light.">
+
+    <section id="open">
+      <p class="big">Stuck at a red light.</p>
+      <p class="do">Do what everyone does.</p>
+      <p><button id="horn" type="button"><span>Horn</span> <b>OK</b> <span>Please</span></button></p>
+      <p class="small"><span class="keys">The space bar is a horn too. </span>Sound on, if you can.</p>
+      <p class="sorry">There is a whole traffic jam here, but this browser cannot draw it.</p>
+    </section>
+
+    <p id="say" role="status"><b></b><span></span></p>
+
+    <div id="band" role="group" aria-label="The band. Ask someone to play"></div>
+
+    <section id="bye" aria-label="Contact">
+      <p class="who">I'm Vivek. I build software that factories use every day, and I test AI until it breaks. I also have a red guitar.</p>
+      <ul class="sign way">
+        <li><a href="mailto:vivekpatel1735@gmail.com"><i>↑</i><span>Email</span><small>vivekpatel1735@gmail.com</small></a></li>
+        <li><a href="https://github.com/WeWake1" rel="me"><i>←</i><span>GitHub</span><small>WeWake1</small></a></li>
+        <li><a href="https://www.linkedin.com/in/vivek-patel-bangalore" rel="me"><i>→</i><span>LinkedIn</span><small>vivek-patel-bangalore</small></a></li>
+      </ul>
+      <p class="again"><button id="again" type="button">Wait for the next red light</button><span class="hint">The strings still work.</span></p>
+    </section>
+  </main>
+
+  <dialog id="fine" aria-labelledby="fine-title">
+    <div class="paper">
+      <h2 id="fine-title">Department of Red Lights</h2>
+      <p class="mid">There is no such department.</p>
+      <dl>
+        <dt>Offence</dt><dd>Jumping the signal</dd>
+        <dt>Seconds left</dt><dd id="left">120</dd>
+        <dt>Driver</dt><dd>In a hurry</dd>
+        <dt>Fine</dt><dd>One email</dd>
+      </dl>
+      <p class="pay">Pay here</p>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:vivekpatel1735@gmail.com">vivekpatel1735@gmail.com</a></dd>
+        <dt>GitHub</dt><dd><a href="https://github.com/WeWake1" rel="me">WeWake1</a></dd>
+        <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/vivek-patel-bangalore" rel="me">vivek-patel-bangalore</a></dd>
+      </dl>
+      <p>Vivek Patel builds software that factories use every day, and tests AI until it breaks. There is also a red guitar, which you will miss if you leave now.</p>
+      <form method="dialog"><button autofocus>Go back and wait like everyone else</button></form>
+      <p class="mid tiny">A joke, not a traffic notice.</p>
+    </div>
+  </dialog>
+
+  <div id="load" role="status"><canvas width="340" height="340" aria-hidden="true"></canvas><span>Joining the jam</span></div>
+</body>
+</html>

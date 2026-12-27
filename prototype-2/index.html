@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vivek Patel</title>
+  <meta name="description" content="Pluck one string. Follow the note through the magnets, the copper, the valves and the speaker, slowed down until you can ride along. Then play the solo.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Vivek Patel">
+  <meta property="og:description" content="Pluck one string, ride the note, then play the solo.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wewake1.github.io/The-FortPolio-Trials/prototype-2/og.jpg">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function (root) {
+      try { if (!document.createElement('canvas').getContext('webgl2')) return } catch (e) { return }
+      root.className = 'loading';
+      addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') root.className = 'plain' }, true);
+    })(document.documentElement);
+  </script>
+  <script type="module" crossorigin src="./assets/main-4fx4NGnS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BiPTsnFo.css">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header>
+    <h1>Vivek Patel</h1>
+    <nav>
+      <span class="links">
+        <a href="mailto:vivekpatel1735@gmail.com">Email</a>
+        <a href="https://github.com/WeWake1" rel="me">GitHub</a>
+        <a href="https://www.linkedin.com/in/vivek-patel-bangalore" rel="me">LinkedIn</a>
+      </span>
+      <button id="sound" type="button" aria-pressed="true">Sound on</button>
+    </nav>
+  </header>
+
+  <main>
+    <img class="still" src="./og.jpg" width="1200" height="630" loading="lazy" alt="A red electric guitar on a stage, in front of a wall of amps and the name Vivek Patel in light bulbs.">
+    <section id="open">
+      <p class="big">One note on my guitar, slowed down until you can ride along.</p>
+      <p><button id="pluck" class="go" type="button">Pluck the string</button></p>
+      <p class="small" id="ears">It makes noise. Headphones help.</p>
+    </section>
+
+    <section id="story" aria-label="What one note does">
+      <div class="say" data-at="0.86 1.8"><p class="big">That was a low E.</p><p>Time has almost stopped. The string is still bent where you let go.</p></div>
+      <div class="say" data-at="1.9 2.75"><p class="big">The bend splits in two.</p><p>One half runs for the bridge, the other for the tuning pegs, at <span data-say="wave">107</span> metres a second.</p></div>
+      <div class="say" data-at="2.88 3.55"><p class="big">Under the string there are magnets.</p><p>The iron filings are only here so you can see the field.<span class="mouse"> Your pointer is a magnet too.</span></p></div>
+      <div class="say" data-at="3.66 4.2"><p class="big">The string is steel.</p><p>When it moves, the field moves with it.</p></div>
+      <div class="say" data-at="4.42 5.45"><p class="big">A moving field pushes a current through copper.</p><p>Thousands of turns, each thinner than a hair. The sound is electricity now.</p></div>
+      <div class="say" data-at="5.72 6.72"><p class="big">Down the cable at two thirds of the speed of light.</p><p><span data-say="cable">Six</span> metres in <span data-say="cable-time">30</span> billionths of a second.</p></div>
+      <div class="say" data-at="7.0 7.86"><p class="big">Then the valves.</p><p>Hot metal in glass, with the air pumped out. A chip would do the same job. A chip doesn't glow.</p></div>
+      <div class="say" data-at="8.14 8.96"><p class="big">Inside one, electrons boil off and fly across nothing.</p><p>Your note opens and shuts the gate. Push it too hard and it flattens the wave. That's distortion.<span class="mouse"> Move up and down to work the gate.</span></p></div>
+      <div class="say" data-at="9.28 10.0"><p class="big">A paper cone jumps forward by a millimetre.</p><p>All that work, to push some paper.</p></div>
+      <div class="say" data-at="10.36 11.2"><p class="big">Now it's only air shoving air.</p><p>This last stretch takes longer than everything before it put together.</p></div>
+      <div class="say" data-at="11.42 12.12"><p class="big">It gets back to the string it came from.</p><p>The string hears itself and starts moving again. That's feedback.</p></div>
+    </section>
+
+    <section id="verdict">
+      <p class="big">The guitar needed <span data-say="total">0.008</span> seconds.</p>
+      <p class="big" id="yours">You took a little longer.</p>
+      <p><button id="ring" class="go" type="button">Let it ring</button></p>
+    </section>
+
+    <section id="gig" aria-label="Play the solo">
+      <p class="big" id="cue" aria-live="polite">Your turn. <span class="keys">Mash the keyboard, any keys.</span><span class="taps">Tap anywhere, fast.</span></p>
+      <p id="tip"></p>
+      <div id="dial" role="meter" aria-label="Volume" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"></div>
+      <button id="enough" type="button">End the show</button>
+    </section>
+
+    <section id="bye">
+      <p class="big">I'm Vivek. I build software that factories use every day, and I test AI until it breaks. I also have a red guitar.</p>
+      <p class="reach">
+        <a href="mailto:vivekpatel1735@gmail.com">vivekpatel1735@gmail.com</a>
+        <a href="https://github.com/WeWake1" rel="me">GitHub</a>
+        <a href="https://www.linkedin.com/in/vivek-patel-bangalore" rel="me">LinkedIn</a>
+      </p>
+      <p class="again"><button id="encore" class="go" type="button">Encore</button><button id="rewind" type="button">Back to the first string</button></p>
+    </section>
+  </main>
+
+  <div id="clock" aria-hidden="true"><b></b><span>seconds since you let go</span></div>
+  <button id="run" type="button">Let time run</button>
+  <div id="load" role="status"><i></i><span>Tuning up</span></div>
+  <div id="track" aria-hidden="true"></div>
+</body>
+</html>
